@@ -2,14 +2,14 @@
 
 #pragma once
 
-#include "Editors/SObjectTreeGraphNode.h"
+#include "Editors/SCameraParameterGetterGraphNodeBase.h"
 
 class UCameraObjectInterfaceParameterGraphNode;
 
 /**
  * Custom graph editor node widget for a camera rig parameter getter node.
  */
-class SCameraObjectInterfaceParameterGraphNode : public SObjectTreeGraphNode
+class SCameraObjectInterfaceParameterGraphNode : public SCameraParameterGetterGraphNodeBase
 {
 public:
 
@@ -20,16 +20,5 @@ public:
 	SLATE_END_ARGS()
 
 	void Construct(const FArguments& InArgs);
-
-protected:
-
-	// SGraphNode interface.
-	virtual void UpdateGraphNode() override;
-	virtual const FSlateBrush* GetShadowBrush(bool bSelected) const override;
-	virtual TSharedPtr<SGraphPin> CreatePinWidget(UEdGraphPin* InPin) const override;
-
-private:
-
-	FText GetInterfaceParameterName() const;
 };
 

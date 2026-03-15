@@ -2,7 +2,7 @@
 
 #pragma once
 
-#include "Editors/ObjectTreeGraphNode.h"
+#include "Editors/CameraParameterGetterGraphNodeBase.h"
 
 #include "CameraObjectInterfaceParameterGraphNode.generated.h"
 
@@ -12,7 +12,7 @@ class UCameraObjectInterfaceParameterBase;
  * Custom graph editor node for a camera rig parameter getter.
  */
 UCLASS()
-class UCameraObjectInterfaceParameterGraphNode : public UObjectTreeGraphNode
+class UCameraObjectInterfaceParameterGraphNode : public UCameraParameterGetterGraphNodeBase
 {
 	GENERATED_BODY()
 
@@ -26,8 +26,12 @@ public:
 
 public:
 
-	// UEdGraphNode interface
+	// UEdGraphNode interface.
 	virtual FText GetNodeTitle(ENodeTitleType::Type TitleType) const override;
 	virtual TSharedPtr<SGraphNode> CreateVisualWidget() override;
+	virtual void GetNodeContextMenuActions(UToolMenu* Menu, UGraphNodeContextMenuContext* Context) const override;
+
+	// UCameraParameterGetterGraphNodeBase interface.
+	virtual FEdGraphPinType GetParameterPinType() const override;
 };
 
