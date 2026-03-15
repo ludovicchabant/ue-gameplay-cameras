@@ -610,6 +610,29 @@ public:
 		return AddDataParameter(ParameterName, InScriptStruct, Target, TargetPropertyName);
 	}
 
+	/**
+	 * Connects a camera variable getter node to the given camera node's property.
+	 */
+	ThisType& ConnectVariableTo(UCameraVariableAsset* Variable, UCameraNode* Target, FName TargetPropertyName)
+	{
+		UCameraVariableAssetGetter* Getter = NewObject<UCameraVariableAssetGetter>(CameraRig);
+		Getter->Variable = Variable;
+		ensure(Getter->Variable);
+		CameraRig->Connections.Add(Getter, NAME_None, Target, TargetPropertyName);
+
+		return *static_cast<ThisType*>(this);
+	}
+
+	/**
+	 * Connects a camera variable getter node to the given camera node's property.
+	 */
+	ThisType& ConnectVariableTo(UCameraVariableAsset* Variable, const FString& TargetName, FName TargetPropertyName)
+	{
+		UCameraNode* Target = NamedObjectRegistry->Get<UCameraNode>(TargetName);
+		ensure(Target);
+		return ConnectVariableTo(Variable, Target, TargetPropertyName);
+	}
+
 	/** Runs arbitrary setup logic on the camera rig. */
 	ThisType& Setup(TFunction<void(UCameraRigAsset*)> SetupCallback)
 	{
