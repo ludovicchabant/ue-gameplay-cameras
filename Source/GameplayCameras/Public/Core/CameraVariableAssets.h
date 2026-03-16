@@ -16,6 +16,14 @@ class UCameraVariableAsset;
 class UCameraVariableCollection;
 struct FSoftCameraVariablePtr;
 
+// Deprecate single-precision variables.
+class UE_DEPRECATED(5.8, "Single-precision camera variables are deprecated. Please use the double precision variants.") UFloatCameraVariable;
+class UE_DEPRECATED(5.8, "Single-precision camera variables are deprecated. Please use the double precision variants.") UVector2fCameraVariable;
+class UE_DEPRECATED(5.8, "Single-precision camera variables are deprecated. Please use the double precision variants.") UVector3fCameraVariable;
+class UE_DEPRECATED(5.8, "Single-precision camera variables are deprecated. Please use the double precision variants.") UVector4fCameraVariable;
+class UE_DEPRECATED(5.8, "Single-precision camera variables are deprecated. Please use the double precision variants.") URotator3fCameraVariable;
+class UE_DEPRECATED(5.8, "Single-precision camera variables are deprecated. Please use the double precision variants.") UTransform3fCameraVariable;
+
 /**
  * The base asset class for all camera variables.
  */
@@ -98,6 +106,8 @@ public:
 
 	using ValueType = bool;
 
+	static const ECameraVariableType VariableType = ECameraVariableType::Boolean;
+
 	bool GetDefaultValue() const { return bDefaultValue; }
 	void SetDefaultValue(bool bInValue) { bDefaultValue = bInValue; }
 
@@ -125,6 +135,8 @@ public:
 
 	using ValueType = int32;
 
+	static const ECameraVariableType VariableType = ECameraVariableType::Integer32;
+
 	int32 GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(int32 InValue) { DefaultValue = InValue; }
 
@@ -143,7 +155,7 @@ public:
 };
 
 /** Float camera variable. */
-UCLASS(MinimalAPI)
+UCLASS(MinimalAPI, meta=(DeprecatedCameraVariable))
 class UFloatCameraVariable : public UCameraVariableAsset
 {
 	GENERATED_BODY()
@@ -151,6 +163,8 @@ class UFloatCameraVariable : public UCameraVariableAsset
 public:
 
 	using ValueType = float;
+
+	static const ECameraVariableType VariableType = ECameraVariableType::Float;
 
 	float GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(float InValue) { DefaultValue = InValue; }
@@ -179,6 +193,8 @@ public:
 
 	using ValueType = double;
 
+	static const ECameraVariableType VariableType = ECameraVariableType::Double;
+
 	double GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(double InValue) { DefaultValue = InValue; }
 
@@ -197,7 +213,7 @@ public:
 };
 
 /** Vector2f camera variable. */
-UCLASS(MinimalAPI)
+UCLASS(MinimalAPI, meta=(DeprecatedCameraVariable))
 class UVector2fCameraVariable : public UCameraVariableAsset
 {
 	GENERATED_BODY()
@@ -205,6 +221,8 @@ class UVector2fCameraVariable : public UCameraVariableAsset
 public:
 
 	using ValueType = FVector2f;
+
+	static const ECameraVariableType VariableType = ECameraVariableType::Vector2f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FVector2f& InValue) { DefaultValue = InValue; }
@@ -233,6 +251,8 @@ public:
 
 	using ValueType = FVector2d;
 
+	static const ECameraVariableType VariableType = ECameraVariableType::Vector2d;
+
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FVector2d& InValue) { DefaultValue = InValue; }
 
@@ -251,7 +271,7 @@ public:
 };
 
 /** Vector3f camera variable. */
-UCLASS(MinimalAPI)
+UCLASS(MinimalAPI, meta=(DeprecatedCameraVariable))
 class UVector3fCameraVariable : public UCameraVariableAsset
 {
 	GENERATED_BODY()
@@ -259,6 +279,8 @@ class UVector3fCameraVariable : public UCameraVariableAsset
 public:
 
 	using ValueType = FVector3f;
+
+	static const ECameraVariableType VariableType = ECameraVariableType::Vector3f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FVector3f& InValue) { DefaultValue = InValue; }
@@ -287,6 +309,8 @@ public:
 
 	using ValueType = FVector3d;
 
+	static const ECameraVariableType VariableType = ECameraVariableType::Vector3d;
+
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FVector3d& InValue) { DefaultValue = InValue; }
 
@@ -305,7 +329,7 @@ public:
 };
 
 /** Vector4f camera variable. */
-UCLASS(MinimalAPI)
+UCLASS(MinimalAPI, meta=(DeprecatedCameraVariable))
 class UVector4fCameraVariable : public UCameraVariableAsset
 {
 	GENERATED_BODY()
@@ -313,6 +337,8 @@ class UVector4fCameraVariable : public UCameraVariableAsset
 public:
 
 	using ValueType = FVector4f;
+
+	static const ECameraVariableType VariableType = ECameraVariableType::Vector4f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FVector4f& InValue) { DefaultValue = InValue; }
@@ -341,6 +367,8 @@ public:
 
 	using ValueType = FVector4d;
 
+	static const ECameraVariableType VariableType = ECameraVariableType::Vector4d;
+
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FVector4d& InValue) { DefaultValue = InValue; }
 
@@ -359,7 +387,7 @@ public:
 };
 
 /** Rotator3f camera variable. */
-UCLASS(MinimalAPI)
+UCLASS(MinimalAPI, meta=(DeprecatedCameraVariable))
 class URotator3fCameraVariable : public UCameraVariableAsset
 {
 	GENERATED_BODY()
@@ -367,6 +395,8 @@ class URotator3fCameraVariable : public UCameraVariableAsset
 public:
 
 	using ValueType = FRotator3f;
+
+	static const ECameraVariableType VariableType = ECameraVariableType::Rotator3f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FRotator3f& InValue) { DefaultValue = InValue; }
@@ -395,6 +425,8 @@ public:
 
 	using ValueType = FRotator3d;
 
+	static const ECameraVariableType VariableType = ECameraVariableType::Rotator3d;
+
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FRotator3d& InValue) { DefaultValue = InValue; }
 
@@ -413,7 +445,7 @@ public:
 };
 
 /** Transform3f camera variable. */
-UCLASS(MinimalAPI)
+UCLASS(MinimalAPI, meta=(DeprecatedCameraVariable))
 class UTransform3fCameraVariable : public UCameraVariableAsset
 {
 	GENERATED_BODY()
@@ -421,6 +453,8 @@ class UTransform3fCameraVariable : public UCameraVariableAsset
 public:
 
 	using ValueType = FTransform3f;
+
+	static const ECameraVariableType VariableType = ECameraVariableType::Transform3f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FTransform3f& InValue) { DefaultValue = InValue; }
@@ -448,6 +482,8 @@ class UTransform3dCameraVariable : public UCameraVariableAsset
 public:
 
 	using ValueType = FTransform3d;
+
+	static const ECameraVariableType VariableType = ECameraVariableType::Transform3d;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
 	void SetDefaultValue(const FTransform3d& InValue) { DefaultValue = InValue; }
