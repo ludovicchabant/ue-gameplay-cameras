@@ -286,8 +286,8 @@ private:
 
 	static void CreateEntry(const FCameraContextDataDefinition& DataDefinition, FEntry& OutEntry);
 
-	const FEntry* FindEntry(FCameraContextDataID InID) const;
-	FEntry* FindEntry(FCameraContextDataID InID);
+	UE_API const FEntry* FindEntry(FCameraContextDataID InID) const;
+	UE_API FEntry* FindEntry(FCameraContextDataID InID);
 
 	void InternalOverride(const FCameraContextDataTable& OtherTable, ECameraContextDataTableFilter Filter);
 
@@ -351,7 +351,7 @@ const StructType& FCameraContextDataTable::GetStructData(FCameraContextDataID In
 template<typename ObjectClass>
 ObjectClass* FCameraContextDataTable::GetObjectData(FCameraContextDataID InID) const
 {
-	if (const TObjectPtr<UObject>* Value = GetDataImpl<TObjectPtr<UObject>>(InID, ECameraContextDataType::Object, nullptr))
+	if (const TObjectPtr<UObject>* Value = GetDataImpl<TObjectPtr<UObject>>(InID, ECameraContextDataType::Object, ObjectClass::StaticClass()))
 	{
 		return Cast<ObjectClass>(Value->Get());
 	}
@@ -361,7 +361,7 @@ ObjectClass* FCameraContextDataTable::GetObjectData(FCameraContextDataID InID) c
 template<typename BaseClass>
 TSubclassOf<BaseClass> FCameraContextDataTable::GetClassData(FCameraContextDataID InID) const
 {
-	if (const TObjectPtr<UClass>* Value = GetDataImpl<TObjectPtr<UClass>>(InID, ECameraContextDataType::Class, nullptr))
+	if (const TObjectPtr<UClass>* Value = GetDataImpl<TObjectPtr<UClass>>(InID, ECameraContextDataType::Class, BaseClass::StaticClass()))
 	{
 		return TSubclassOf<BaseClass>(Value->Get());
 	}
@@ -538,14 +538,6 @@ ECameraContextDataType TCameraContextDataTraits<DataType>::GetDataType()
 	{
 		return ECameraContextDataType::Enum;
 	}
-	else if constexpr(TPointerIsConvertibleFromTo<DataType, UClass>::Value)
-	{
-		return ECameraContextDataType::Class;
-	}
-	else if constexpr(TPointerIsConvertibleFromTo<DataType, UObject>::Value)
-	{
-		return ECameraContextDataType::Object;
-	}
 	else if constexpr(std::is_same_v<decltype(DataType::StaticStruct()), UScriptStruct*>)
 	{
 		return ECameraContextDataType::Struct;
@@ -564,7 +556,11 @@ ECameraContextDataType TCameraContextDataTraits<DataType>::GetDataType()
 template<typename DataType>
 const UObject* TCameraContextDataTraits<DataType>::GetDataTypeObject()
 {
-	if constexpr(std::is_enum_v<DataType>)
+	if constexpr(std::is_same_v<DataType, FName> || std::is_same_v<DataType, FString>)
+	{
+		return nullptr;
+	}
+	else if constexpr(std::is_enum_v<DataType>)
 	{
 		return StaticEnum<DataType>();
 	}
@@ -577,6 +573,20 @@ const UObject* TCameraContextDataTraits<DataType>::GetDataTypeObject()
 		return nullptr;
 	}
 }
+
+template<typename ObjectClass>
+struct TCameraContextDataTraits<TObjectPtr<ObjectClass>>
+{
+	static ECameraContextDataType GetDataType() { return ECameraContextDataType::Object; }
+	static const UObject* GetDataTypeObject() { return ObjectClass::StaticClass(); }
+};
+
+template<typename ObjectClass>
+struct TCameraContextDataTraits<TSubclassOf<ObjectClass>>
+{
+	static ECameraContextDataType GetDataType() { return ECameraContextDataType::Class; }
+	static const UObject* GetDataTypeObject() { return ObjectClass::StaticClass(); }
+};
 
 }  // namespace UE::Cameras
 

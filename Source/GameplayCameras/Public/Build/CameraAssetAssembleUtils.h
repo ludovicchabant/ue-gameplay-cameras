@@ -11,6 +11,8 @@
 #include "Core/CameraRigAsset.h"
 #include "Core/CameraRigTransition.h"
 #include "Core/CameraSystemEvaluator.h"
+#include "Core/CameraVariableAssets.h"
+#include "Core/CameraVariableCollection.h"
 #include "Core/CameraVariableReferences.h"
 #include "Core/CameraVariableTableFwd.h"
 #include "Directors/SingleCameraDirector.h"
@@ -467,7 +469,8 @@ public:
 	 */
 	TCameraRigTransitionAssembler<ThisType> AddEnterTransition()
 	{
-		TCameraRigTransitionAssembler<ThisType> TransitionAssembler(*this, CameraRig);
+		ThisType* ActualThis = static_cast<ThisType*>(this);
+		TCameraRigTransitionAssembler<ThisType> TransitionAssembler(*ActualThis, CameraRig);
 		CameraRig->EnterTransitions.Add(TransitionAssembler.Get());
 		return TransitionAssembler;
 	}
@@ -478,7 +481,8 @@ public:
 	 */
 	TCameraRigTransitionAssembler<ThisType> AddExitTransition()
 	{
-		TCameraRigTransitionAssembler<ThisType> TransitionAssembler(*this, CameraRig);
+		ThisType* ActualThis = static_cast<ThisType*>(this);
+		TCameraRigTransitionAssembler<ThisType> TransitionAssembler(*ActualThis, CameraRig);
 		CameraRig->ExitTransitions.Add(TransitionAssembler.Get());
 		return TransitionAssembler;
 	}
@@ -490,11 +494,12 @@ public:
 	 *
 	 * The created parameter is automatically stored in the named object registry under its name.
 	 */
-	ThisType& AddBlendableParameter(const FString& ParameterName, ECameraVariableType ParameterType, UCameraNode* Target, FName TargetPropertyName)
+	ThisType& AddBlendableParameter(const FString& ParameterName, ECameraVariableType ParameterType, UCameraNode* Target, FName TargetPropertyName, UScriptStruct* BlendableStructType = nullptr)
 	{
 		UCameraObjectInterfaceBlendableParameter* BlendableParameter = NewObject<UCameraObjectInterfaceBlendableParameter>(CameraRig);
 		BlendableParameter->InterfaceParameterName = ParameterName;
 		BlendableParameter->VariableType = ParameterType;
+		BlendableParameter->BlendableStructType = BlendableStructType;
 
 		NamedObjectRegistry->Register(BlendableParameter, ParameterName);
 		CameraRig->Interface.BlendableParameters.Add(BlendableParameter);
@@ -512,11 +517,37 @@ public:
 	 *
 	 * The created parameter is automatically stored in the named object registry under its name.
 	 */
-	ThisType& AddBlendableParameter(const FString& ParameterName, ECameraVariableType ParameterType, const FString& TargetName, FName TargetPropertyName)
+	ThisType& AddBlendableParameter(const FString& ParameterName, ECameraVariableType ParameterType, const FString& TargetName, FName TargetPropertyName, UScriptStruct* BlendableStructType = nullptr)
 	{
 		UCameraNode* Target = NamedObjectRegistry->Get<UCameraNode>(TargetName);
 		ensure(Target);
-		return AddBlendableParameter(ParameterName, ParameterType, Target, TargetPropertyName);
+		return AddBlendableParameter(ParameterName, ParameterType, Target, TargetPropertyName, BlendableStructType);
+	}
+
+	/**
+	 * Creates a new exposed rig parameter and hooks it up to the given camera node's property.
+	 * When building the node hierarchy, you can use the Pin() method on the node assemblers to
+	 * save a pointer to nodes you need for ExposeParameter().
+	 *
+	 * The created parameter is automatically stored in the named object registry under its name.
+	 */
+	ThisType& AddDataParameter(const FString& ParameterName, ECameraContextDataType ParameterType, UCameraNode* Target, FName TargetPropertyName, const UObject* DataTypeObject = nullptr)
+	{
+		UCameraObjectInterfaceDataParameter* DataParameter = NewObject<UCameraObjectInterfaceDataParameter>(CameraRig);
+		DataParameter->DataType = ParameterType;
+		DataParameter->DataContainerType = ECameraContextDataContainerType::None;
+		DataParameter->DataTypeObject = DataTypeObject;
+		DataParameter->InterfaceParameterName = ParameterName;
+
+		NamedObjectRegistry->Register(DataParameter, ParameterName);
+		CameraRig->Interface.DataParameters.Add(DataParameter);
+
+		UCameraObjectInterfaceParameterGetter* Getter = NewObject<UCameraObjectInterfaceParameterGetter>(CameraRig);
+		Getter->ParameterGuid = DataParameter->GetGuid();
+		ensure(Getter->ParameterGuid.IsValid());
+		CameraRig->Connections.Add(Getter, NAME_None, Target, TargetPropertyName);
+
+		return *static_cast<ThisType*>(this);
 	}
 
 	/**
@@ -528,21 +559,7 @@ public:
 	 */
 	ThisType& AddDataParameter(const FString& ParameterName, TSubclassOf<UObject> ObjectClass, UCameraNode* Target, FName TargetPropertyName)
 	{
-		UCameraObjectInterfaceDataParameter* DataParameter = NewObject<UCameraObjectInterfaceDataParameter>(CameraRig);
-		DataParameter->DataType = ECameraContextDataType::Object;
-		DataParameter->DataContainerType = ECameraContextDataContainerType::None;
-		DataParameter->DataTypeObject = ObjectClass.Get();
-		DataParameter->InterfaceParameterName = ParameterName;
-
-		NamedObjectRegistry->Register(DataParameter, ParameterName);
-		CameraRig->Interface.DataParameters.Add(DataParameter);
-
-		UCameraObjectInterfaceParameterGetter* Getter = NewObject<UCameraObjectInterfaceParameterGetter>(CameraRig);
-		Getter->ParameterGuid = DataParameter->GetGuid();
-		ensure(Getter->ParameterGuid.IsValid());
-		CameraRig->Connections.Add(Getter, NAME_None, Target, TargetPropertyName);
-
-		return *static_cast<ThisType*>(this);
+		return AddDataParameter(ParameterName, ECameraContextDataType::Object, Target, TargetPropertyName, ObjectClass.Get());
 	}
 
 	/**
@@ -554,21 +571,19 @@ public:
 	 */
 	ThisType& AddDataParameter(const FString& ParameterName, const UScriptStruct* InScriptStruct, UCameraNode* Target, FName TargetPropertyName)
 	{
-		UCameraObjectInterfaceDataParameter* DataParameter = NewObject<UCameraObjectInterfaceDataParameter>(CameraRig);
-		DataParameter->DataType = ECameraContextDataType::Struct;
-		DataParameter->DataContainerType = ECameraContextDataContainerType::None;
-		DataParameter->DataTypeObject = InScriptStruct;
-		DataParameter->InterfaceParameterName = ParameterName;
+		return AddDataParameter(ParameterName, ECameraContextDataType::Struct, Target, TargetPropertyName, InScriptStruct);
+	}
 
-		NamedObjectRegistry->Register(DataParameter, ParameterName);
-		CameraRig->Interface.DataParameters.Add(DataParameter);
-
-		UCameraObjectInterfaceParameterGetter* Getter = NewObject<UCameraObjectInterfaceParameterGetter>(CameraRig);
-		Getter->ParameterGuid = DataParameter->GetGuid();
-		ensure(Getter->ParameterGuid.IsValid());
-		CameraRig->Connections.Add(Getter, NAME_None, Target, TargetPropertyName);
-
-		return *static_cast<ThisType*>(this);
+	/**
+	 * A variant of AddDataParameter that retrieves the target node from the named registry.
+	 *
+	 * The created parameter is automatically stored in the named object registry under its name.
+	 */
+	ThisType& AddDataParameter(const FString& ParameterName, ECameraContextDataType ParameterType, const FString& TargetName, FName TargetPropertyName, const UObject* DataTypeObject = nullptr)
+	{
+		UCameraNode* Target = NamedObjectRegistry->Get<UCameraNode>(TargetName);
+		ensure(Target);
+		return AddDataParameter(ParameterName, ParameterType, Target, TargetPropertyName, DataTypeObject);
 	}
 
 	/**
@@ -599,14 +614,14 @@ public:
 	ThisType& Setup(TFunction<void(UCameraRigAsset*)> SetupCallback)
 	{
 		SetupCallback(CameraRig);
-		return *static_cast<ThisType*>(this);;
+		return *static_cast<ThisType*>(this);
 	}
 
 	/** Runs arbitrary setup logic on the camera rig. */
 	ThisType& Setup(TFunction<void(UCameraRigAsset*, FNamedObjectRegistry*)> SetupCallback)
 	{
 		SetupCallback(CameraRig, NamedObjectRegistry.Get());
-		return *static_cast<ThisType*>(this);;
+		return *static_cast<ThisType*>(this);
 	}
 
 	/**
@@ -652,35 +667,23 @@ public:
 		void* TargetAddress = RawParameters + PropertyDesc->CachedProperty->GetOffset_ForInternal();
 		const void* SourceAddress = &ParameterValue;
 
-		if constexpr (IsSupportedBlendableParameterType<ValueType>())
+		if (ParameterDefinition->ParameterType == ECameraObjectInterfaceParameterType::Blendable)
 		{
-			if (ParameterDefinition->ParameterType == ECameraObjectInterfaceParameterType::Blendable)
-			{
-				if (ParameterDefinition->VariableType == ECameraVariableType::BlendableStruct)
-				{
-					PropertyDesc->CachedProperty->CopyCompleteValue(TargetAddress, SourceAddress);
-				}
-				else
-				{
-					SetDefaultBlendableParameterValue(*ParameterDefinition, TargetAddress, ParameterValue);
-				}
-			}
-			else if (ParameterDefinition->ParameterType == ECameraObjectInterfaceParameterType::Data)
+			ensure(TCameraVariableTraits<ValueType>::IsSupportedType());
+
+			if (ParameterDefinition->VariableType == ECameraVariableType::BlendableStruct)
 			{
 				PropertyDesc->CachedProperty->CopyCompleteValue(TargetAddress, SourceAddress);
+			}
+			else
+			{
+				SetDefaultBlendableParameterValue(*ParameterDefinition, TargetAddress, ParameterValue);
 			}
 		}
-		// If the data type is not a supported blendable parameter type
-		// then we need a version of this function that doesn't use SetDefaultBlendableParameterValue at all
-		// otherwise we will have a compile failure due to SetDefaultBlendableParameterValue not being implemented
-		// for that data type
-		else
+		else if (ensure(ParameterDefinition->ParameterType == ECameraObjectInterfaceParameterType::Data))
 		{
-			if (ensure(ParameterDefinition->ParameterType == ECameraObjectInterfaceParameterType::Data))
-			{
-				PropertyDesc->CachedProperty->CopyCompleteValue(TargetAddress, SourceAddress);
-			}
-		}		
+			PropertyDesc->CachedProperty->CopyCompleteValue(TargetAddress, SourceAddress);
+		}
 
 		return *static_cast<ThisType*>(this);
 	}
@@ -720,7 +723,10 @@ private:
 	}
 
 	template<typename ValueType>
-	void SetDefaultBlendableParameterValue(const FCameraObjectInterfaceParameterDefinition& ParameterDefinition, void* TargetAddress, ValueType ParameterValue);
+	void SetDefaultBlendableParameterValue(const FCameraObjectInterfaceParameterDefinition& ParameterDefinition, void* TargetAddress, ValueType ParameterValue)
+	{
+		ensureMsgf(false, TEXT("Not implemented."));
+	}
 
 #define UE_CAMERA_VARIABLE_FOR_TYPE(ValueType, ValueName)\
 	template<>\
@@ -737,18 +743,6 @@ private:
 #undef UE_CAMERA_VARIABLE_FOR_TYPE
 
 private:
-
-	template <typename ValueType>
-	static constexpr bool IsSupportedBlendableParameterType() { return false; }
-
-#define UE_CAMERA_VARIABLE_FOR_TYPE(ValueType, ValueName)\
-	template<>\
-	constexpr bool IsSupportedBlendableParameterType<ValueType>()\
-	{\
-		return true;\
-	}
-	UE_CAMERA_VARIABLE_FOR_ALL_TYPES()
-#undef UE_CAMERA_VARIABLE_FOR_TYPE
 
 	UCameraRigAsset* CameraRig;
 

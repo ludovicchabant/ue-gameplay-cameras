@@ -229,6 +229,16 @@ void FCameraVariableTable::CacheBlendableStructs()
 	bCachedBlendableStructs = true;
 }
 
+bool FCameraVariableTable::IsSupportedBlendableStruct(UScriptStruct* InStruct)
+{
+	IGameplayCamerasModule& GameplayCamerasModule = IGameplayCamerasModule::Get();
+	return GameplayCamerasModule.GetBlendableStructs().ContainsByPredicate(
+			[InStruct](const FBlendableStructInfo& Info)
+			{
+				return Info.StructType == InStruct;
+			});
+}
+
 FBlendableStructTypeErasedInterpolator FCameraVariableTable::GetBlendableStructInterpolator(const UScriptStruct* StructType)
 {
 	CacheBlendableStructs();

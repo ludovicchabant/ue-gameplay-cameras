@@ -17,13 +17,13 @@ namespace UE::Cameras
 {
 
 template<typename ValueType>
+struct TCameraVariableInterpolation;
+
+template<typename ValueType, typename=void>
 struct TCameraVariableTraits
 {
-	static const ECameraVariableType Type = ECameraVariableType::BlendableStruct;
+	static bool IsSupportedType() { return false; }
 };
-
-template<typename ValueType>
-struct TCameraVariableInterpolation;
 
 /**
  * Filter for variable table operations.
@@ -202,6 +202,8 @@ public:
 	UE_API bool TryGetVariableDefinition(FCameraVariableID VariableID, FCameraVariableDefinition& OutVariableDefinition) const;
 
 	UE_API void Serialize(FArchive& Ar);
+
+	UE_API static bool IsSupportedBlendableStruct(UScriptStruct* InStruct);
 
 private:
 
@@ -440,9 +442,17 @@ void FCameraVariableTable::SetValue(
 	struct TCameraVariableTraits<ValueType>\
 	{\
 		static const ECameraVariableType Type = ECameraVariableType::ValueName;\
+		static bool IsSupportedType() { return true; }\
 	};
 UE_CAMERA_VARIABLE_FOR_ALL_TYPES()
 #undef UE_CAMERA_VARIABLE_FOR_TYPE
+
+template<typename StructType>
+struct TCameraVariableTraits<StructType, std::enable_if_t<std::is_same_v<UScriptStruct*, decltype(StructType::StaticStruct())>>>
+{
+	static const ECameraVariableType Type = ECameraVariableType::BlendableStruct;
+	static bool IsSupportedType() { return FCameraVariableTable::IsSupportedBlendableStruct(StructType::StaticStruct()); }
+};
 
 template<typename ValueType>
 struct TCameraVariableInterpolation
