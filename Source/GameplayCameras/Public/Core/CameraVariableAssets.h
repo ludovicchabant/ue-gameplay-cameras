@@ -92,6 +92,7 @@ public:
 	using ValueType = bool;
 
 	bool GetDefaultValue() const { return bDefaultValue; }
+	void SetDefaultValue(bool bInValue) { bDefaultValue = bInValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Boolean; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&bDefaultValue); }
@@ -118,6 +119,7 @@ public:
 	using ValueType = int32;
 
 	int32 GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(int32 InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Integer32; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -144,6 +146,7 @@ public:
 	using ValueType = float;
 
 	float GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(float InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Float; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -170,6 +173,7 @@ public:
 	using ValueType = double;
 
 	double GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(double InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Double; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -196,6 +200,7 @@ public:
 	using ValueType = FVector2f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FVector2f& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Vector2f; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -222,6 +227,7 @@ public:
 	using ValueType = FVector2d;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FVector2d& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Vector2d; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -248,6 +254,7 @@ public:
 	using ValueType = FVector3f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FVector3f& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Vector3f; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -274,6 +281,7 @@ public:
 	using ValueType = FVector3d;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FVector3d& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Vector3d; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -300,6 +308,7 @@ public:
 	using ValueType = FVector4f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FVector4f& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Vector4f; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -326,6 +335,7 @@ public:
 	using ValueType = FVector4d;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FVector4d& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Vector4d; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -352,6 +362,7 @@ public:
 	using ValueType = FRotator3f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FRotator3f& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Rotator3f; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -378,6 +389,7 @@ public:
 	using ValueType = FRotator3d;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FRotator3d& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Rotator3d; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -404,6 +416,7 @@ public:
 	using ValueType = FTransform3f;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FTransform3f& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Transform3f; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
@@ -430,6 +443,7 @@ public:
 	using ValueType = FTransform3d;
 
 	const ValueType& GetDefaultValue() const { return DefaultValue; }
+	void SetDefaultValue(const FTransform3d& InValue) { DefaultValue = InValue; }
 
 	virtual ECameraVariableType GetVariableType() const override { return ECameraVariableType::Transform3d; }
 	virtual const uint8* GetDefaultValuePtr() const override { return reinterpret_cast<const uint8*>(&DefaultValue); }
