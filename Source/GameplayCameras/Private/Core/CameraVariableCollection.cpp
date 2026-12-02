@@ -67,6 +67,10 @@ void UCameraVariableCollection::GetAssetRegistryTags(FAssetRegistryTagsContext C
 
 void UCameraVariableCollection::GetVariablesForType(const FAssetData& AssetData, ECameraVariableType DesiredType, TArray<FSoftCameraVariablePtr>& OutVariables)
 {
+	using namespace UE::Cameras;
+
+	TSharedPtr<const ICameraVariableTraits> DesiredTypeTraits = FCameraVariableTable::GetVariableTraits(DesiredType);
+
 	TSoftObjectPtr<UCameraVariableCollection> SoftVariableCollection(AssetData.GetSoftObjectPath());
 
 	int32 NumVariables = 0;
@@ -81,7 +85,9 @@ void UCameraVariableCollection::GetVariablesForType(const FAssetData& AssetData,
 			if (AssetData.GetTagValue<FString>(FName(FString::Printf(TEXT("VariableType%d"), Index)), VariableTypeStr))
 			{
 				ECameraVariableType VariableType = (ECameraVariableType)VariableTypeEnum->GetValueByNameString(VariableTypeStr);
-				bMatchesDesiredType = (VariableType == DesiredType);
+				bMatchesDesiredType = (
+						VariableType == DesiredType ||
+						DesiredTypeTraits->CanConvertFrom(VariableType));
 			}
 
 			if (bMatchesDesiredType)
